@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>砂子塘小学 - 校园摄像头点位分布图</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <!-- 网站图标 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📹</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23c41e3a' width='100' height='100' rx='20'/><text x='50' y='65' text-anchor='middle' font-size='50'>📹</text></svg>">
+</head>
+<body>
+    <div class="container" id="homePage">
+        <!-- 标题栏 -->
+        <div class="header">
+            <div class="title">砂子塘小学</div>
+            <div class="subtitle">校园摄像头点位分布图</div>
+            <div class="settings-btn" onclick="goToSettings()">⚙️</div>
+        </div>
+
+        <!-- 筛选器 -->
+        <div class="filter-bar">
+            <div class="filter-scroll">
+                <div class="filter-item active" data-filter-type="indoorOutdoor" data-filter="all" onclick="filterCameras('indoorOutdoor', 'all')">全部</div>
+                <div class="filter-item" data-filter-type="indoorOutdoor" data-filter="室内" onclick="filterCameras('indoorOutdoor', '室内')">室内</div>
+                <div class="filter-item" data-filter-type="indoorOutdoor" data-filter="室外" onclick="filterCameras('indoorOutdoor', '室外')">室外</div>
+            </div>
+        </div>
+        
+        <!-- 楼层筛选器 -->
+        <div class="filter-bar" id="floorFilterBar" style="margin-top:8px;">
+            <div class="filter-scroll" id="floorFilterScroll">
+                <div class="filter-item active" data-filter-type="floor" data-filter="all" onclick="filterCameras('floor', 'all')">全部楼层</div>
+            </div>
+        </div>
+
+        <!-- 区域筛选器 -->
+        <div class="filter-bar" id="areaFilterBar" style="margin-top:8px;">
+            <div class="filter-scroll" id="areaFilterScroll">
+                <div class="filter-item active" data-filter-type="area" data-filter="all" onclick="filterCameras('area', 'all')">全部区域</div>
+                <div class="filter-item" data-filter-type="area" data-filter="南门" onclick="filterCameras('area', '南门')">南门</div>
+                <div class="filter-item" data-filter-type="area" data-filter="正门" onclick="filterCameras('area', '正门')">正门</div>
+                <div class="filter-item" data-filter-type="area" data-filter="共建楼" onclick="filterCameras('area', '共建楼')">共建楼</div>
+                <div class="filter-item" data-filter-type="area" data-filter="连心桥" onclick="filterCameras('area', '连心桥')">连心桥</div>
+                <div class="filter-item" data-filter-type="area" data-filter="博闻楼" onclick="filterCameras('area', '博闻楼')">博闻楼</div>
+                <div class="filter-item" data-filter-type="area" data-filter="艺美楼" onclick="filterCameras('area', '艺美楼')">艺美楼</div>
+                <div class="filter-item" data-filter-type="area" data-filter="竞芳楼" onclick="filterCameras('area', '竞芳楼')">竞芳楼</div>
+                <div class="filter-item" data-filter-type="area" data-filter="操场" onclick="filterCameras('area', '操场')">操场</div>
+                <div class="filter-item" data-filter-type="area" data-filter="科技楼" onclick="filterCameras('area', '科技楼')">科技楼</div>
+                <div class="filter-item" data-filter-type="area" data-filter="其他" onclick="filterCameras('area', '其他')">其他</div>
+            </div>
+        </div>
+
+        <!-- 地图容器 -->
+        <div class="map-container">
+            <!-- 地图缩放控制 -->
+            <div class="zoom-controls">
+                <div class="zoom-btn zoom-in" onclick="zoomIn()">+</div>
+                <div class="zoom-scale" id="zoomScale">1.0x</div>
+                <div class="zoom-btn zoom-out" onclick="zoomOut()">-</div>
+                <div class="zoom-btn zoom-reset" id="resetBtn" onclick="resetZoom()" style="display:none">⟲</div>
+            </div>
+
+            <!-- 地图区域 -->
+            <div class="map-area" id="mapArea">
+                <img
+                    id="mapImage"
+                    class="map-img"
+                    src="images/map.jpg"
+                    onload="onMapLoad()"
+                    onerror="onMapError()"
+                >
+                
+                <!-- 扇形观测区域 -->
+                <svg id="rangeSvg" class="range-svg"></svg>
+                <div id="rangeOverlay" class="range-overlay"></div>
+                
+                <!-- 摄像头标记点 -->
+                <div id="markersContainer"></div>
+            </div>
+
+            <!-- 地图加载失败提示 -->
+            <div class="map-error-tip" id="mapErrorTip">
+                <div class="error-text">地图加载失败</div>
+                <div class="error-subtext">请检查 images/map.jpg 是否存在</div>
+            </div>
+        </div>
+
+        <!-- 摄像头列表 -->
+        <div class="camera-list">
+            <div class="list-title"><span>摄像头列表</span><span><span id="cameraCount">0</span>个</span></div>
+            <div class="list-scroll" id="cameraList"></div>
+        </div>
+        
+        <!-- 摄像头详情 -->
+        <div class="camera-detail" id="cameraDetail" style="display:none"></div>
+    </div>
+
+    <!-- 图片预览弹窗 -->
+    <div class="preview-modal" id="previewModal" onclick="closePreview(event)">
+        <div class="preview-mask"></div>
+        <div class="preview-content" onclick="event.stopPropagation()">
+            <div class="preview-header">
+                <div class="preview-title" id="previewTitle">点位名称</div>
+                <div class="close-btn" onclick="closePreview()">×</div>
+            </div>
+            <div class="preview-body" id="previewBody"></div>
+        </div>
+    </div>
+
+    <!-- 设置页面 -->
+    <div class="settings-modal" id="settingsModal" style="display:none">
+        <div class="settings-container">
+            <div class="settings-header">
+                <div class="back-btn" onclick="goBack()">←</div>
+                <div class="title">点位管理</div>
+                <div class="lock-btn" id="lockBtn" onclick="toggleLock()">🔓</div>
+            </div>
+            <div class="lock-status" id="lockStatus">
+                <span>未锁定 - 可以自由编辑</span>
+            </div>
+            <div class="data-actions">
+                <button class="data-btn export-btn" onclick="exportData()">📥 导出数据</button>
+                <button class="data-btn import-btn" onclick="document.getElementById('importFile').click()">📤 导入数据</button>
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+            </div>
+            <div class="add-camera-btn-container">
+                <button class="add-camera-btn" onclick="addNewCamera()">+ 添加新点位</button>
+            </div>
+            <div id="cameraListPage"></div>
+        </div>
+    </div>
+
+    <!-- 地图选择器弹窗 -->
+    <div class="map-picker-modal" id="mapPickerModal" style="display:none">
+        <div class="map-picker-container">
+            <div class="map-picker-header">
+                <div class="back-btn" onclick="closeMapPicker()">← 取消</div>
+                <div class="title">选择位置和观测范围</div>
+                <div class="confirm-btn" onclick="confirmMapPosition()">下一步</div>
+            </div>
+            <div class="map-picker-tip" id="pickerTip">
+                👆 第1步：点击地图选择摄像头位置
+            </div>
+            <div class="range-picker-tip" id="rangeTip" style="display:none;">
+                🔄 第2步：拖拽调整观测范围（绿色线=中心方向，拖拽边缘调整夹角）
+            </div>
+            <div class="map-picker-area" id="mapPickerArea" onclick="onMapPickerClick(event)">
+                <img id="pickerMapImage" src="images/map.jpg" class="picker-map-img">
+                <svg id="pickerRangeSvg" class="picker-range-svg" style="display:none;">
+                    <!-- 扇形区域 -->
+                    <path id="pickerSector" class="picker-sector" />
+                    <!-- 中心方向线 -->
+                    <line id="pickerCenterLine" class="picker-center-line" />
+                    <!-- 中心点 -->
+                    <circle id="pickerCenterDot" class="picker-center-dot" />
+                    <!-- 拖拽手柄 -->
+                    <circle id="pickerHandle1" class="picker-handle" />
+                    <circle id="pickerHandle2" class="picker-handle" />
+                </svg>
+                <div class="picker-marker" id="pickerMarker">
+                    <div class="picker-marker-dot"></div>
+                </div>
+                <div class="picker-coords" id="pickerCoords">点击地图选择位置</div>
+                <div class="range-info" id="rangeInfo" style="display:none;">
+                    方向: <span id="directionValue">90</span>° | 夹角: <span id="rangeValue">60</span>°
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片管理弹窗 -->
+    <div class="image-manager-modal" id="imageManagerModal" style="display:none">
+        <div class="image-manager-container">
+            <div class="image-manager-header">
+                <div class="back-btn" onclick="closeImageManager()">←</div>
+                <div class="title" id="imageManagerTitle">图片管理</div>
+                <div style="width:40px;"></div>
+            </div>
+            <div class="image-manager-body">
+                <!-- 存储空间显示 -->
+                <div class="storage-info" id="storageInfo">
+                    <div class="storage-bar">
+                        <div class="storage-fill" id="storageFill"></div>
+                    </div>
+                    <div class="storage-text" id="storageText">存储空间: 0%</div>
+                </div>
+                <div class="upload-area" onclick="document.getElementById('imageInput').click()">
+                    <div class="upload-icon">📷</div>
+                    <div class="upload-text">点击添加图片</div>
+                    <input type="file" id="imageInput" accept="image/*" multiple onchange="handleImageUpload(event)">
+                </div>
+                <div class="image-list" id="imageList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片查看器弹窗 -->
+    <div class="image-viewer-modal" id="imageViewerModal" style="display:none">
+        <div class="image-viewer-container">
+            <div class="image-viewer-header">
+                <div class="back-btn" onclick="closeImageViewer()">✕</div>
+                <div class="image-viewer-controls">
+                    <div class="viewer-zoom-btn" onclick="zoomOutImage()">➖</div>
+                    <div class="viewer-zoom-scale" id="viewerZoomScale">100%</div>
+                    <div class="viewer-zoom-btn" onclick="zoomInImage()">➕</div>
+                    <div class="viewer-zoom-btn" onclick="resetImageZoom()">⟲</div>
+                </div>
+                <div class="image-viewer-counter" id="imageViewerCounter">1/1</div>
+            </div>
+            <div class="image-viewer-area" id="imageViewerArea">
+                <!-- 左右切换按钮 -->
+                <div class="viewer-nav-btn prev" onclick="viewerPrev()" id="viewerPrevBtn">‹</div>
+                <div class="viewer-nav-btn next" onclick="viewerNext()" id="viewerNextBtn">›</div>
+                <img id="viewerImage" src="" class="viewer-image">
+            </div>
+        </div>
+    </div>
+
+    <!-- 选项选择弹窗 -->
+    <div class="option-modal" id="optionModal" style="display:none">
+        <div class="option-overlay" onclick="closeOptionModal()"></div>
+        <div class="option-container">
+            <div class="option-header">
+                <div class="option-title" id="optionTitle">请选择</div>
+            </div>
+            <div class="option-body" id="optionBody">
+                <!-- 选项将在这里动态生成 -->
+            </div>
+            <div class="option-footer">
+                <button class="option-btn cancel" onclick="closeOptionModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=2"></script>
+    <script>
+        // 清除缓存并重新加载
+        (function() {
+            // 检查版本号
+            const currentVersion = '2.0';
+            const storedVersion = localStorage.getItem('app_version');
+            
+            if (storedVersion !== currentVersion) {
+                // 版本不一致，清除缓存
+                localStorage.setItem('app_version', currentVersion);
+                
+                // 强制刷新页面（不使用缓存）
+                if (window.location.href.indexOf('?') === -1) {
+                    window.location.href = window.location.href + '?nocache=' + Date.now();
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

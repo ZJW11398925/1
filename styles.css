@@ -1,0 +1,1421 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f5f5f5;
+    min-height: 100vh;
+}
+
+.container {
+    min-height: 100vh;
+    background: #f5f5f5;
+}
+
+/* 标题栏 */
+.header {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    padding: 30px 20px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(196, 30, 58, 0.3);
+}
+
+.header .title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #fff;
+    letter-spacing: 4px;
+}
+
+.header .subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 6px;
+}
+
+.settings-btn {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    padding: 10px;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* 筛选器 */
+.filter-bar {
+    background: #fff;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.filter-scroll {
+    white-space: nowrap;
+    padding: 0 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.filter-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-item {
+    display: inline-block;
+    padding: 10px 20px;
+    margin-right: 10px;
+    background: #f0f0f0;
+    border-radius: 20px;
+    font-size: 14px;
+    color: #666;
+    cursor: pointer;
+    user-select: none;
+}
+
+.filter-item.active {
+    background: #c41e3a;
+    color: #fff;
+}
+
+/* 地图容器 */
+.map-container {
+    position: relative;
+    margin: 15px;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* 缩放控制按钮 */
+.zoom-controls {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.zoom-btn {
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #333;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    user-select: none;
+}
+
+.zoom-btn:active {
+    background: #f0f0f0;
+}
+
+.zoom-scale {
+    width: 45px;
+    height: 35px;
+    background: rgba(196, 30, 58, 0.9);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #fff;
+    font-weight: bold;
+}
+
+.zoom-reset {
+    font-size: 18px;
+    color: #c41e3a;
+}
+
+/* 地图区域 */
+.map-area {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
+    background: #f0f0f0;
+}
+
+.map-img {
+    width: 100%;
+    display: block;
+    transform-origin: center center;
+    transition: transform 0.1s ease-out;
+}
+
+/* 标记点容器 */
+#markersContainer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#markersContainer .camera-marker {
+    pointer-events: auto;
+}
+
+/* 扇形观测区域 */
+.range-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.range-sector {
+    fill: rgba(76, 175, 80, 0.2);
+    stroke: rgba(76, 175, 80, 0.6);
+    stroke-width: 2;
+}
+
+.range-line {
+    stroke: rgba(76, 175, 80, 0.8);
+    stroke-width: 2;
+}
+
+/* 地图加载失败提示 */
+.map-error-tip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 5;
+    display: none;
+}
+
+.error-text {
+    display: block;
+    font-size: 18px;
+    color: #999;
+    margin-bottom: 6px;
+}
+
+.error-subtext {
+    display: block;
+    font-size: 14px;
+    color: #bbb;
+}
+
+/* 摄像头标记点 */
+.camera-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    cursor: pointer;
+}
+
+.camera-marker.selected {
+    z-index: 20;
+}
+
+.camera-marker.selected .marker-icon {
+    transform: scale(1.3) rotate(-45deg);
+    box-shadow: 0 8px 30px rgba(196, 30, 58, 0.5);
+}
+
+.marker-icon {
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(196, 30, 58, 0.4);
+}
+
+.marker-number {
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    transform: rotate(45deg);
+}
+
+.marker-label {
+    margin-top: 5px;
+    padding: 4px 10px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.camera-marker.selected .marker-label,
+.camera-marker:hover .marker-label {
+    opacity: 1;
+}
+
+/* 摄像头列表 */
+.camera-list {
+    margin: 15px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    max-height: 400px;
+    overflow: hidden;
+}
+
+.list-title {
+    padding: 16px 20px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+}
+
+.list-title span:first-child::before {
+    content: '📹';
+    margin-right: 8px;
+    font-size: 18px;
+}
+
+.list-title span:last-child {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+#cameraCount {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 24px;
+    text-align: center;
+}
+
+.list-scroll {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.camera-item {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.camera-item:hover {
+    background: #f9f9f9;
+}
+
+.camera-item.selected {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffebee 100%);
+    border-left: 4px solid #c41e3a;
+}
+
+.camera-item.selected::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #c41e3a 0%, #8b0000 100%);
+}
+
+.camera-name {
+    font-size: 16px;
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.camera-info {
+    font-size: 13px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.camera-info::before {
+    content: '📍';
+    font-size: 12px;
+}
+
+.camera-item .camera-meta {
+    display: flex;
+    flex-direction: column;
+}
+
+.camera-item .camera-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background: #e3f2fd;
+    color: #1976d2;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-top: 4px;
+    width: fit-content;
+}
+
+/* 设置页面列表项 */
+#cameraListPage {
+    padding: 10px;
+}
+
+.camera-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s;
+}
+
+.camera-list-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+.camera-list-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.camera-list-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+}
+
+.camera-list-meta {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.camera-list-images {
+    font-size: 12px;
+    color: #4CAF50;
+    font-weight: 500;
+}
+
+.camera-list-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.action-btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+
+.action-btn.images {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.action-btn.images:hover {
+    background: #bbdefb;
+}
+
+.action-btn.edit {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.action-btn.edit:hover {
+    background: #ffe0b2;
+}
+
+.action-btn.delete {
+    background: #ffebee;
+    color: #d32f2f;
+}
+
+.action-btn.delete:hover {
+    background: #ffcdd2;
+}
+
+/* 预览弹窗 */
+.preview-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.preview-modal.active {
+    display: flex;
+}
+
+.preview-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.preview-content {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.preview-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.close-btn {
+    font-size: 32px;
+    color: #999;
+    padding: 0 8px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.preview-body {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.preview-info {
+    padding: 15px 20px;
+    background: #f9f9f9;
+}
+
+.info-item {
+    display: block;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.preview-images {
+    padding: 15px 20px;
+}
+
+.image-title {
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.images-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.preview-img {
+    width: 150px;
+    height: 150px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    object-fit: cover;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.preview-img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.no-images {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+    font-size: 14px;
+}
+
+/* 设置页面 */
+.settings-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #f5f5f5;
+    z-index: 1000;
+}
+
+.settings-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.settings-header {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+}
+
+.back-btn {
+    font-size: 28px;
+    color: #fff;
+    cursor: pointer;
+}
+
+.settings-header .title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.lock-btn {
+    font-size: 24px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.lock-status {
+    background: #fff;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    border-bottom: 1px solid #eee;
+}
+
+.lock-status.locked {
+    background: #fff5f5;
+    color: #c41e3a;
+}
+
+/* 数据操作按钮 */
+.data-actions {
+    padding: 10px 20px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    gap: 10px;
+}
+
+.data-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #fff;
+}
+
+.data-btn:hover {
+    background: #f5f5f5;
+    border-color: #c41e3a;
+}
+
+.export-btn {
+    color: #4CAF50;
+    border-color: #4CAF50;
+}
+
+.export-btn:hover {
+    background: #e8f5e9;
+}
+
+.import-btn {
+    color: #2196F3;
+    border-color: #2196F3;
+}
+
+.import-btn:hover {
+    background: #e3f2fd;
+}
+
+/* 添加点位按钮容器 */
+.add-camera-btn-container {
+    padding: 15px 20px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+
+.add-camera-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.add-camera-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+/* 点位列表容器 - 可滚动 */
+#cameraListPage {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    background: #f5f5f5;
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+    .header .title {
+        font-size: 22px;
+    }
+    
+    .header .subtitle {
+        font-size: 14px;
+    }
+    
+    .filter-item {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+}
+
+/* 地图选择器弹窗 */
+.map-picker-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #f5f5f5;
+    z-index: 2000;
+}
+
+.map-picker-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.map-picker-header {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.map-picker-header .back-btn {
+    font-size: 16px;
+    color: #fff;
+    cursor: pointer;
+}
+
+.map-picker-header .title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.confirm-btn {
+    font-size: 16px;
+    color: #fff;
+    cursor: pointer;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+}
+
+.map-picker-area {
+    flex: 1;
+    position: relative;
+    background: #f0f0f0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.picker-map-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.picker-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    display: none;
+}
+
+.picker-marker-dot {
+    width: 30px;
+    height: 30px;
+    background: #c41e3a;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.picker-coords {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.map-picker-tip {
+    text-align: center;
+    padding: 12px 20px;
+    background: #fff9c4;
+    color: #f57f17;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.range-picker-tip {
+    text-align: center;
+    padding: 12px 20px;
+    background: #e3f2fd;
+    color: #1976d2;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.picker-range-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: all;
+    z-index: 20;
+}
+
+.picker-sector {
+    fill: rgba(76, 175, 80, 0.3);
+    stroke: #4CAF50;
+    stroke-width: 2;
+}
+
+.picker-center-line {
+    stroke: #4CAF50;
+    stroke-width: 3;
+    stroke-dasharray: 5, 5;
+}
+
+.picker-handle {
+    fill: #fff;
+    stroke: #4CAF50;
+    stroke-width: 3;
+    r: 12;
+    cursor: grab;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.picker-handle:active {
+    cursor: grabbing;
+    fill: #4CAF50;
+    r: 14;
+}
+
+.picker-center-dot {
+    fill: #c41e3a;
+    r: 10;
+    cursor: grab;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.picker-center-dot:active {
+    cursor: grabbing;
+    r: 12;
+}
+
+.range-info {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 30;
+}
+
+.range-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+}
+
+.camera-detail {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+    z-index: 100;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.add-camera-btn-container {
+    padding: 15px 20px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.add-camera-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.add-camera-btn:hover {
+    background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.detail-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.detail-close {
+    font-size: 24px;
+    color: #999;
+    cursor: pointer;
+    padding: 0 10px;
+}
+
+.detail-info {
+    margin-bottom: 15px;
+}
+
+.detail-row {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #666;
+}
+
+.detail-label {
+    color: #999;
+    margin-right: 5px;
+}
+
+.detail-images-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.detail-image-wrapper {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.detail-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 图片管理弹窗 */
+.image-manager-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #f5f5f5;
+    z-index: 2000;
+}
+
+.image-manager-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.image-manager-header {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.image-manager-header .back-btn {
+    font-size: 16px;
+    color: #fff;
+    cursor: pointer;
+}
+
+.image-manager-header .title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.image-manager-body {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.storage-info {
+    background: #f5f5f5;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+}
+
+.storage-bar {
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.storage-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A);
+    border-radius: 4px;
+    transition: width 0.3s, background 0.3s;
+}
+
+.storage-fill.warning {
+    background: linear-gradient(90deg, #FF9800, #FFC107);
+}
+
+.storage-fill.danger {
+    background: linear-gradient(90deg, #f44336, #FF5722);
+}
+
+.storage-text {
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+}
+
+.upload-area {
+    border: 2px dashed #ccc;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 15px;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.3s;
+}
+
+.upload-area:hover {
+    border-color: #c41e3a;
+    background: #fff5f5;
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.upload-text {
+    color: #666;
+    font-size: 14px;
+}
+
+.upload-area input {
+    display: none;
+}
+
+.image-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.image-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.image-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-item .image-delete {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 28px;
+    height: 28px;
+    background: #f44336;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+/* 选项选择弹窗 */
+.option-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.option-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.option-container {
+    position: relative;
+    background: #fff;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 360px;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: optionSlideIn 0.3s ease;
+}
+
+@keyframes optionSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.option-header {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.option-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    text-align: center;
+}
+
+.option-body {
+    padding: 10px;
+    overflow-y: auto;
+    max-height: 50vh;
+}
+
+.option-item {
+    padding: 16px 20px;
+    margin: 8px 0;
+    background: #f8f9fa;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-size: 16px;
+    color: #333;
+    border: 2px solid transparent;
+}
+
+.option-item:hover {
+    background: #e3f2fd;
+    border-color: #2196F3;
+    transform: translateX(5px);
+}
+
+.option-item.selected {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    color: #fff;
+    border-color: #8b0000;
+}
+
+.option-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: center;
+}
+
+.option-btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.option-btn.cancel {
+    background: #f5f5f5;
+    color: #666;
+}
+
+.option-btn.cancel:hover {
+    background: #e0e0e0;
+}
+
+/* 图片查看器弹窗 */
+.image-viewer-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+}
+
+.image-viewer-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.image-viewer-header {
+    background: rgba(0, 0, 0, 0.8);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.image-viewer-header .back-btn {
+    font-size: 24px;
+    color: #fff;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-viewer-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 8px 15px;
+    border-radius: 25px;
+}
+
+.viewer-zoom-btn {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.viewer-zoom-btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.viewer-zoom-scale {
+    color: #fff;
+    font-size: 14px;
+    min-width: 50px;
+    text-align: center;
+}
+
+.image-viewer-counter {
+    color: #fff;
+    font-size: 14px;
+    min-width: 60px;
+    text-align: right;
+}
+
+.image-viewer-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+}
+
+.viewer-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s;
+    user-select: none;
+}
+
+.viewer-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.viewer-nav-btn.prev {
+    left: 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.viewer-nav-btn.next {
+    right: 0;
+    border-radius: 8px 0 0 8px;
+}
+
+.viewer-nav-btn.hidden {
+    display: none;
+}
+
+.viewer-image {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    transition: transform 0.1s ease-out;
+    user-select: none;
+    -webkit-user-drag: none;
+}
